@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>⚡ GAME PPKn: EKSPEDISI NKRI ⚡</title>
+    <style>
+        :root {
+            --bg: #050a18;
+            --panel: #111827;
+            --accent: #f87171; /* Merah Indonesia */
+            --white: #f8fafc;
+        }
+        body { 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            background: var(--bg); color: var(--white); 
+            margin: 0; padding: 10px; overflow: hidden;
+        }
+        
+        .header { text-align: center; margin-bottom: 10px; }
+        .header h1 { margin: 0; color: var(--accent); text-shadow: 0 0 10px rgba(248, 113, 113, 0.5); font-size: 1.8rem; }
+        .header p { margin: 5px 0; font-size: 0.9rem; opacity: 0.8; }
+
+        /* AREA BALAPAN */
+        #race-container {
+            background: #1e293b;
+            border: 4px solid #334155;
+            border-radius: 15px;
+            padding: 10px 40px 10px 10px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .lane {
+            height: 40px;
+            border-bottom: 1px dashed #475569;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .finish-gate {
+            position: absolute;
+            right: 0; top: 0; bottom: 0; width: 10px;
+            background: linear-gradient(to bottom, red, white, red, white);
+            box-shadow: -5px 0 15px rgba(255,255,255,0.2);
+        }
+        .robot {
+            font-size: 30px; position: absolute; left: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .robot-label {
+            font-size: 9px; background: var(--accent); color: white;
+            padding: 1px 4px; border-radius: 3px; font-weight: bold; margin-top: -5px;
+        }
+
+        /* 6 KOLOM JAWABAN SEJAJAR */
+        #quiz-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            height: 42vh;
+        }
+        .quiz-card {
+            background: var(--panel);
+            border: 2px solid #334155;
+            border-radius: 10px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-header {
+            font-size: 0.8rem; font-weight: bold; text-align: center;
+            padding: 5px; border-bottom: 2px solid var(--accent);
+            margin-bottom: 8px;
+        }
+        .question-box {
+            font-size: 0.75rem; line-height: 1.2; min-height: 60px;
+            margin-bottom: 10px; color: #cbd5e1;
+        }
+        .options-container { display: flex; flex-direction: column; gap: 5px; }
+        .opt-btn {
+            background: #334155; border: none; color: white;
+            padding: 8px 4px; border-radius: 5px; cursor: pointer;
+            font-size: 0.7rem; transition: 0.2s;
+        }
+        .opt-btn:hover { background: #475569; border-left: 4px solid var(--accent); }
+
+        /* WARNA TIAP KELOMPOK */
+        .g1 { color: #f87171; } .g2 { color: #4ade80; } .g3 { color: #60a5fa; }
+        .g4 { color: #fbbf24; } .g5 { color: #c084fc; } .g6 { color: #2dd4bf; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1> INDONESIA NEGARA KESATUAN </h1>
+        <p>Klik layar untuk mulai musik latar | Jawab Benar = Maju!</p>
+    </div>
+
+    <div id="race-container">
+        <div class="finish-gate"></div>
+        <div class="lane"><div id="r1" class="robot">🤖<div class="robot-label">KLP 1</div></div></div>
+        <div class="lane"><div id="r2" class="robot">🤖<div class="robot-label">KLP 2</div></div></div>
+        <div class="lane"><div id="r3" class="robot">🤖<div class="robot-label">KLP 3</div></div></div>
+        <div class="lane"><div id="r4" class="robot">🤖<div class="robot-label">KLP 4</div></div></div>
+        <div class="lane"><div id="r5" class="robot">🤖<div class="robot-label">KLP 5</div></div></div>
+        <div class="lane"><div id="r6" class="robot">🤖<div class="robot-label">KLP 6</div></div></div>
+    </div>
+
+    <div id="quiz-grid"></div>
+
+    <audio id="bg-music" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3"></audio>
+    <audio id="sfx-win" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3"></audio>
+
+    <script>
+        const questBank = [
+            { q: "Pasal 1 ayat 1 UUD 1945 berbunyi: Negara Indonesia ialah Negara Kesatuan yang berbentuk...", a: ["Republik", "Serikat", "Kerajaan"], c: 0 },
+            { q: "Apa faktor utama pemersatu bangsa Indonesia?", a: ["Bahasa Daerah", "Pancasila", "Kekayaan Alam"], c: 1 },
+            { q: "Siapa ketua BPUPKI?", a: ["Ir. Soekarno", "KRT Radjiman Wedyodiningrat", "Moh. Hatta"], c: 1 },
+            { q: "Bentuk negara yang terdiri dari banyak negara bagian disebut...", a: ["Kesatuan", "Federasi/Serikat", "Monarki"], c: 1 },
+            { q: "Wilayah Indonesia membentang dari...", a: ["Sabang - Merauke", "Jawa - Sumatra", "Miangas - Rote"], c: 0 },
+            { q: "Negara kesatuan memberikan wewenang kepada daerah melalui sistem...", a: ["Sentralisasi", "Otonomi Daerah", "Kolonialisme"], c: 1 },
+            { q: "Kekuasaan tertinggi dalam negara Republik berada di tangan...", a: ["Presiden", "Rakyat", "MPR"], c: 1 },
+            { q: "Asas otonomi yang menyerahkan urusan pemerintah pusat ke daerah disebut...", a: ["Desentralisasi", "Dekonsentrasi", "Tugas Pembantuan"], c: 0 }, 
+            { q: "Sidang yang membahas bentuk negara Indonesia adalah …", a: ["PPKI", "BPUPK", "MPR"], c: 1 },
+            { q: "Tokoh yang mengusulkan negara kesatuan adalah …", a: ["Mohammad Hatta", "Soepomo", "Sutan Sjahrir"], c: 0 },
+            { q: "Nama negara saat berbentuk serikat adalah …", a: ["RIS", "NIS", "NKRI"], c: 0 }, 
+            { q: "Konferensi Meja Bundar dilaksanakan di …", a: ["Jakarta", "Bandung", "Den Haag"], c: 2 },
+            { q: "Negara kesatuan berbentuk republik artinya …", a:  ["Dipimpin raja", "Dipimpin presiden", "Dipimpin perdana menteri"], c: 1 }, ]
+
+        let progress = [0, 0, 0, 0, 0, 0];
+        const grid = document.getElementById('quiz-grid');
+        const sfx = document.getElementById('sfx-win');
+        const bg = document.getElementById('bg-music');
+
+        // Start Music on click
+        window.addEventListener('click', () => { bg.play(); bg.volume = 0.5; }, { once: true });
+
+        function init() {
+            for(let i=1; i<=6; i++) {
+                const card = document.createElement('div');
+                card.className = 'quiz-card';
+                card.innerHTML = `
+                    <div class="card-header g${i}">KELOMPOK ${i}</div>
+                    <div id="q-text-${i}" class="question-box"></div>
+                    <div id="q-opts-${i}" class="options-container"></div>
+                `;
+                grid.appendChild(card);
+                loadNext(i);
+            }
+        }
+
+        function loadNext(groupNum) {
+            const rnd = Math.floor(Math.random() * questBank.length);
+            const data = questBank[rnd];
+            
+            document.getElementById(`q-text-${groupNum}`).innerText = data.q;
+            const container = document.getElementById(`q-opts-${groupNum}`);
+            container.innerHTML = "";
+            
+            data.a.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn';
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    if(idx === data.c) {
+                        progress[groupNum-1] += 10;
+                        document.getElementById(`r${groupNum}`).style.left = progress[groupNum-1] + "%";
+                        sfx.currentTime = 0;
+                        sfx.play();
+                        
+                        if(progress[groupNum-1] >= 95) {
+                            alert(`🏆 SELAMAT KELOMPOK ${groupNum}! 🏆\nNKRI HARGA MATI!`);
+                            resetGame();
+                        }
+                    }
+                    loadNext(groupNum);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function resetGame() {
+            progress = [0, 0, 0, 0, 0, 0];
+            for(let i=1; i<=6; i++) {
+                document.getElementById(`r${i}`).style.left = "0%";
+                loadNext(i);
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
